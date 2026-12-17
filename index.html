@@ -281,6 +281,26 @@
                     <figure class="testimonio"><div class="testimonio-quien"><span class="testimonio-ini" aria-hidden="true">SL</span><figcaption><b>Sergio L.</b><span>Esplugues</span></figcaption></div><blockquote>«Puntual y amable. Me arregló el grifo de la cocina y el del baño.»</blockquote></figure>
                     <figure class="testimonio"><div class="testimonio-quien"><span class="testimonio-ini" aria-hidden="true">EF</span><figcaption><b>Elena F.</b><span>Sant Adrià</span></figcaption></div><blockquote>«Le llamé por una mancha de humedad y encontró la fuga sin romper media pared.»</blockquote></figure>
                 </div>
+                <form class="resena-form" id="resena-form" hidden>
+                    <h3>Deja tu reseña</h3>
+                    <fieldset>
+                        <legend>Tu valoración</legend>
+                        <div class="estrellas">
+                            <input type="radio" name="estrellas" id="estrella1" value="1" required><label for="estrella1"><span class="solo-lector">1 de 5 estrellas</span><span aria-hidden="true">★</span></label>
+                            <input type="radio" name="estrellas" id="estrella2" value="2" required><label for="estrella2"><span class="solo-lector">2 de 5 estrellas</span><span aria-hidden="true">★</span></label>
+                            <input type="radio" name="estrellas" id="estrella3" value="3" required><label for="estrella3"><span class="solo-lector">3 de 5 estrellas</span><span aria-hidden="true">★</span></label>
+                            <input type="radio" name="estrellas" id="estrella4" value="4" required><label for="estrella4"><span class="solo-lector">4 de 5 estrellas</span><span aria-hidden="true">★</span></label>
+                            <input type="radio" name="estrellas" id="estrella5" value="5" required><label for="estrella5"><span class="solo-lector">5 de 5 estrellas</span><span aria-hidden="true">★</span></label>
+                        </div>
+                    </fieldset>
+                    <label for="resena-nombre">Nombre</label>
+                    <input id="resena-nombre" name="nombre" maxlength="40" required>
+                    <label for="resena-texto">Tu opinión</label>
+                    <textarea id="resena-texto" name="texto" rows="4" maxlength="300" required></textarea>
+                    <button class="boton boton-llamar" type="submit">Publicar reseña</button>
+                    <p>Proyecto de clase: tu reseña se guarda solo en este navegador.</p>
+                    <p role="status" id="resena-estado"></p>
+                </form>
                 <p>Proyecto de clase: el negocio, los precios y estas opiniones son ficticios.</p>
             </div>
         </section>
@@ -398,6 +418,11 @@
         <a class="boton boton-llamar" href="tel:+34000000000">Llamar</a>
         <a class="boton boton-wa" href="https://wa.me/34000000000?text=Hola%2C%20tengo%20una%20aver%C3%ADa.%20Te%20mando%20una%20foto%3A">WhatsApp</a>
     </nav>
+  
+      <!-- Volver arriba: abajo a la derecha, en un hueco reservado; no sale hasta bajar un poco (ver style.css) -->
+    <div class="subir-zona">
+        <a class="subir" href="#top" aria-label="Volver arriba">↑</a>
+    </div>
 
     <script>
         (function () {
@@ -541,9 +566,59 @@
             });
         })();
     </script>
-    <!-- Volver arriba: abajo a la derecha, en un hueco reservado; no sale hasta bajar un poco (ver style.css) -->
-    <div class="subir-zona">
-        <a class="subir" href="#top" aria-label="Volver arriba">↑</a>
-    </div>
+  
+    <script>
+        // Reseñas del visitante: se guardan solo en su navegador (no hay servidor)
+        (function () {
+            var form = document.getElementById('resena-form');
+            var lista = document.querySelector('.resenas-lista');
+            var guardadas = [];
+            try { guardadas = JSON.parse(localStorage.getItem('resenas')) || []; } catch (e) {}
+
+            function crear(tag, clase, texto) {
+                var el = document.createElement(tag);
+                if (clase) el.className = clase;
+                if (texto) el.textContent = texto; // textContent: lo escrito nunca se interpreta como HTML
+                return el;
+            }
+            function pintar(r) {
+                var tarjeta = crear('figure', 'testimonio');
+                var quien = crear('figcaption');
+                quien.appendChild(crear('b', '', r.nombre));
+                var nota = crear('span', 'testimonio-nota', '★★★★★'.slice(0, r.estrellas) + '☆☆☆☆☆'.slice(r.estrellas));
+                nota.setAttribute('role', 'img');
+                nota.setAttribute('aria-label', r.estrellas + ' de 5 estrellas');
+                tarjeta.appendChild(quien);
+                tarjeta.appendChild(nota);
+                tarjeta.appendChild(crear('blockquote', '', '«' + r.texto + '»'));
+                lista.appendChild(tarjeta);
+            }
+
+            guardadas.forEach(pintar);
+            form.hidden = false;
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                var estado = document.getElementById('resena-estado');
+                var r = {
+                    nombre: form.elements.nombre.value.trim(),
+                    texto: form.elements.texto.value.trim(),
+                    estrellas: Number(form.elements.estrellas.value)
+                };
+                if (!r.nombre || !r.texto) { estado.textContent = 'Escribe tu nombre y tu opinión.'; return; }
+                pintar(r);
+                guardadas.push(r);
+                try {
+                    localStorage.setItem('resenas', JSON.stringify(guardadas));
+                    estado.textContent = 'Reseña publicada.';
+                } catch (err) {
+                    estado.textContent = 'Reseña publicada, pero se perderá al recargar.';
+                }
+                form.reset();
+            });
+        })();
+    </script>
+
+
+
 </body>
 </html>
